@@ -13,6 +13,81 @@ import pathsConfig from '~/config/paths.config';
 const CSRF_SECRET_COOKIE = 'csrfSecret';
 const NEXT_ACTION_HEADER = 'next-action';
 
+// Teams-only helpers
+const createTeamCookie = (userId: string) => `${userId}-selected-team-slug`;
+
+function isUserRoute(request: NextRequest) {
+  const pathName = request.nextUrl.pathname;
+  return ['settings', 'billing', 'members'].includes(pathName.split('/')[2]!);
+}
+
+function isTeamAccountRoute(request: NextRequest) {
+  const pathName = request.nextUrl.pathname;
+  return pathName.startsWith('/home/');
+}
+
+function storeTeamSlug(
+  request: NextRequest,
+  userId: string,
+): NextResponse {
+  const accountSlug = request.nextUrl.pathname.split('/')[2];
+
+  if (!accountSlug) {
+    return NextResponse.next();
+  }
+
+  const cookieName = createTeamCookie(userId);
+  const existing = request.cookies.get(cookieName);
+
+  if (existing?.value === accountSlug) {
+    return NextResponse.next();
+  }
+
+  const response = NextResponse.next();
+
+  response.cookies.set({
+    name: cookieName,
+    value: accountSlug,
+    path: '/',
+  });
+
+  return response;
+}
+
+function redirectToTeam(request: NextRequest, userId: string): NextResponse {
+  const cookieName = createTeamCookie(userId);
+  const lastTeamSlug = request.cookies.get(cookieName);
+
+  if (lastTeamSlug) {
+    return NextResponse.redirect(
+      new URL(`/home/${lastTeamSlug.value}`, request.url),
+    );
+  }
+
+  return NextResponse.redirect(new URL('/home/teams', request.url));
+}
+
+function handleTeamAccountsOnly(request: NextRequest, userId: string) {
+  // always allow access to the teams page
+  if (request.nextUrl.pathname === '/home/teams') {
+    return NextResponse.next();
+  }
+
+  if (request.nextUrl.pathname === '/home') {
+    return redirectToTeam(request, userId);
+  }
+
+  if (isTeamAccountRoute(request) && !isUserRoute(request)) {
+    return storeTeamSlug(request, userId);
+  }
+
+  if (isUserRoute(request)) {
+    return redirectToTeam(request, userId);
+  }
+
+  return NextResponse.next();
+}
+
 export const config = {
   matcher: ['/((?!_next/static|_next/image|images|locales|assets|api/*).*)'],
 };
@@ -186,6 +261,13 @@ function getPatterns() {
           return NextResponse.redirect(
             new URL(pathsConfig.auth.verifyMfa, origin).href,
           );
+        }
+
+        // Enforce team-accounts-only flows
+        const userId = (data?.claims as any)?.sub as string | undefined;
+
+        if (userId) {
+          return handleTeamAccountsOnly(req, userId);
         }
       },
     },

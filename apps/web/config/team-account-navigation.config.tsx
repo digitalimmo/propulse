@@ -1,4 +1,4 @@
-import { CreditCard, LayoutDashboard, Settings, Users } from 'lucide-react';
+import { CreditCard, LayoutDashboard, Settings, User, Users } from 'lucide-react';
 
 import { NavigationConfigSchema } from '@kit/ui/navigation-schema';
 
@@ -27,6 +27,11 @@ const getRoutes = (account: string) => [
         label: 'common:routes.settings',
         path: createPath(pathsConfig.app.accountSettings, account),
         Icon: <Settings className={iconClasses} />,
+      },
+      {
+        label: 'common:routes.account',
+        path: createPath('/home/[account]/user-settings', account),
+        Icon: <User className={iconClasses} />,
       },
       {
         label: 'common:routes.members',

@@ -174,22 +174,7 @@ export function AccountSelector({
             <CommandInput placeholder={t('searchAccount')} className="h-9" />
 
             <CommandList>
-              <CommandGroup>
-                <CommandItem
-                  onSelect={() => onAccountChange(undefined)}
-                  value={PERSONAL_ACCOUNT_SLUG}
-                >
-                  <PersonalAccountAvatar />
-
-                  <span className={'ml-2'}>
-                    <Trans i18nKey={'teams:personalAccount'} />
-                  </span>
-
-                  <Icon item={PERSONAL_ACCOUNT_SLUG} />
-                </CommandItem>
-              </CommandGroup>
-
-              <CommandSeparator />
+              {/* Personal account option removed for team-accounts-only mode */}
 
               <If condition={accounts.length > 0}>
                 <CommandGroup
