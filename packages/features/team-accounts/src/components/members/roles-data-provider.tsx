@@ -29,8 +29,8 @@ function useFetchRoles(props: { maxRoleHierarchy: number }) {
     queryFn: async () => {
       const { error, data } = await supabase
         .from('roles')
-        .select('name, hierarchy_level')
-        .lte('hierarchy_level', props.maxRoleHierarchy)
+        .select('name')
+        .gte('hierarchy_level', props.maxRoleHierarchy)
         .order('hierarchy_level', { ascending: true });
 
       if (error) {
