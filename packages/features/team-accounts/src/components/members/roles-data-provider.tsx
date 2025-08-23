@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useSupabase } from '@kit/supabase/hooks/use-supabase';
 import { LoadingOverlay } from '@kit/ui/loading-overlay';
+import { ROLE_LABELS } from '~/config/roles.config';
 
 export function RolesDataProvider(props: {
   maxRoleHierarchy: number;
@@ -36,7 +37,12 @@ function useFetchRoles(props: { maxRoleHierarchy: number }) {
         throw error;
       }
 
-      return data.map((item) => item.name);
+      const roles = data.map((item) => item.name);
+
+      // Map UI labels: member -> Internal Agent (via i18n handled in label rendering)
+      // Ensure new roles appear by virtue of DB + schema changes
+      // Filter to only roles we recognize in UI if needed
+      return roles.filter((r) => r in ROLE_LABELS);
     },
   });
 }

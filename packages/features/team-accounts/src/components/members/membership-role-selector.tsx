@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@kit/ui/select';
-import { Trans } from '@kit/ui/trans';
+import { ROLE_LABELS } from '~/config/roles.config';
 
 type Role = string;
 
@@ -33,6 +33,7 @@ export function MembershipRoleSelector({
 
       <SelectContent>
         {roles.map((role) => {
+          const label = ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role;
           return (
             <SelectItem
               key={role}
@@ -40,9 +41,7 @@ export function MembershipRoleSelector({
               disabled={currentUserRole === role}
               value={role}
             >
-              <span className={'text-sm capitalize'}>
-                <Trans i18nKey={`common:roles.${role}.label`} defaults={role} />
-              </span>
+              <span className={'text-sm capitalize'}>{label}</span>
             </SelectItem>
           );
         })}
