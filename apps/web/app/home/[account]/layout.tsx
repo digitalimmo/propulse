@@ -121,6 +121,8 @@ function HeaderLayout({
 
 async function getLayoutState(account: string) {
   const cookieStore = await cookies();
+  // Permissions for navigation gating are sourced from the workspace
+  // and passed where needed rather than resolved here.
   const config = getTeamAccountSidebarConfig(account);
 
   const LayoutStyleSchema = z

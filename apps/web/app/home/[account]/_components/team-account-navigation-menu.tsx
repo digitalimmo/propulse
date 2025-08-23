@@ -17,7 +17,10 @@ export function TeamAccountNavigationMenu(props: {
 }) {
   const { account, user, accounts } = props.workspace;
 
-  const routes = getTeamAccountSidebarConfig(account.slug).routes.reduce<
+  const routes = getTeamAccountSidebarConfig(
+    account.slug,
+    account.permissions as unknown as string[] | undefined,
+  ).routes.reduce<
     Array<{
       path: string;
       label: string;

@@ -44,7 +44,7 @@ function SidebarContainer(props: {
   const { account, accounts, user } = props;
   const userId = user.id;
 
-  const config = getTeamAccountSidebarConfig(account);
+  const config = getTeamAccountSidebarConfig(account, undefined);
   const collapsible = config.sidebarCollapsedStyle;
 
   return (

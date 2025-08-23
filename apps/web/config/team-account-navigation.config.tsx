@@ -7,7 +7,7 @@ import pathsConfig from '~/config/paths.config';
 
 const iconClasses = 'w-4';
 
-const getRoutes = (account: string) => [
+const getRoutes = (account: string, permissions?: string[]) => [
   {
     label: 'common:routes.application',
     children: [
@@ -33,25 +33,31 @@ const getRoutes = (account: string) => [
         path: createPath('/home/[account]/user-settings', account),
         Icon: <User className={iconClasses} />,
       },
-      {
-        label: 'common:routes.members',
-        path: createPath(pathsConfig.app.accountMembers, account),
-        Icon: <Users className={iconClasses} />,
-      },
-      featureFlagsConfig.enableTeamAccountBilling
+      // Members - show if user has members.manage
+      (permissions?.includes('members.manage') ?? true)
+        ? {
+            label: 'common:routes.members',
+            path: createPath(pathsConfig.app.accountMembers, account),
+            Icon: <Users className={iconClasses} />,
+          }
+        : undefined,
+      // Billing - show only if enabled and user has billing.manage
+      featureFlagsConfig.enableTeamAccountBilling &&
+      (permissions?.includes('billing.manage') ?? true)
         ? {
             label: 'common:routes.billing',
             path: createPath(pathsConfig.app.accountBilling, account),
             Icon: <CreditCard className={iconClasses} />,
           }
         : undefined,
+      // TODO: Gate upcoming entities by permissions (leads.*, properties.*, etc.)
     ].filter(Boolean),
   },
 ];
 
-export function getTeamAccountSidebarConfig(account: string) {
+export function getTeamAccountSidebarConfig(account: string, permissions?: string[]) {
   return NavigationConfigSchema.parse({
-    routes: getRoutes(account),
+    routes: getRoutes(account, permissions),
     style: process.env.NEXT_PUBLIC_TEAM_NAVIGATION_STYLE,
     sidebarCollapsed: process.env.NEXT_PUBLIC_TEAM_SIDEBAR_COLLAPSED,
     sidebarCollapsedStyle: process.env.NEXT_PUBLIC_SIDEBAR_COLLAPSIBLE_STYLE,
