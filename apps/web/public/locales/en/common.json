@@ -69,8 +69,11 @@
     "owner": {
       "label": "Owner"
     },
-    "member": {
-      "label": "Member"
+    "manager": {
+      "label": "Manager"
+    },
+    "agent": {
+      "label": "Agent"
     }
   },
   "otp": {

@@ -17,8 +17,16 @@ insert into public.roles(
     name,
     hierarchy_level)
 values (
-           'member',
+           'manager',
            2);
+           
+           insert into public.roles(
+    name,
+    hierarchy_level)
+values (
+           'agent',
+           3);
+
 
 -- We seed the role_permissions table with the default roles and permissions
 insert into public.role_permissions(
@@ -40,8 +48,14 @@ values (
            'owner',
            'invites.manage'),
        (
-           'member',
+           'manager',
            'settings.manage'),
        (
-           'member',
+           'manager',
+           'invites.manage'),
+       (
+           'agent',
+           'settings.manage'),
+       (
+           'agent',
            'invites.manage');
